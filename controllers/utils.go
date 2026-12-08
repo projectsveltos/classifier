@@ -430,7 +430,7 @@ func updateClassifierReportDeploymentStatus(ctx context.Context, c client.Client
 	report.Status.Hash = clusterInfo.Hash
 	report.Status.DeploymentStatus = &clusterInfo.Status
 	report.Status.FailureMessage = clusterInfo.FailureMessage
-	return c.Status().Patch(ctx, report, patch)
+	return patchStatusIfChanged(ctx, c, report, patch)
 }
 
 // updateClassifierReportLabelStatus patches ClassifierReport.Status with label management data,
@@ -459,7 +459,31 @@ func updateClassifierReportLabelStatus(ctx context.Context, c client.Client,
 	report.Status.UnManagedLabels = unmanaged
 	processed := libsveltosv1beta1.ReportProcessed
 	report.Status.Phase = &processed
-	return c.Status().Patch(ctx, report, patch)
+	return patchStatusIfChanged(ctx, c, report, patch)
+}
+
+const (
+	// emptyMergePatch is the body client.MergeFrom produces when nothing changed.
+	emptyMergePatch = "{}"
+)
+
+// patchStatusIfChanged patches obj's status, unless patch would change nothing. client.MergeFrom
+// computes the patch from the JSON form of the object, so values that serialize the same (a nil
+// and an empty slice, for instance) are equal. controller-runtime sends a patch even when its body
+// is empty: the reconcilers call this for every cluster every few seconds, so skipping the no-op
+// requests spares the API server and the client-side rate limit.
+// obj must already hold the desired status; patch must have been created from the unmodified object.
+func patchStatusIfChanged(ctx context.Context, c client.Client, obj client.Object, patch client.Patch) error {
+	data, err := patch.Data(obj)
+	if err != nil {
+		return err
+	}
+
+	if string(data) == emptyMergePatch {
+		return nil
+	}
+
+	return c.Status().Patch(ctx, obj, patch)
 }
 
 func sortPatches(patches []libsveltosv1beta1.Patch) {

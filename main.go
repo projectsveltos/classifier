@@ -149,6 +149,8 @@ func main() {
 		libsveltosv1beta1.ComponentClassifier, ctrl.Log.WithName("log-setter"),
 		ctrl.GetConfigOrDie())
 
+	go controllers.ConfigureMemoryLimitAndReportUsage(ctx, ctrl.Log.WithName("memory-usage"))
+
 	if managementClusterControlPlaneEndpoint != "" {
 		serverRegExp := regexp.MustCompile(cpEndpointREPattern)
 		if !serverRegExp.MatchString(managementClusterControlPlaneEndpoint) {

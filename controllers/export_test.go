@@ -136,8 +136,12 @@ var (
 	ListMgmtClassifierReports  = listMgmtClassifierReports
 	GetMgmtClassifierReport    = getMgmtClassifierReport
 	DeleteMgmtClassifierReport = deleteMgmtClassifierReport
-	ApplyLabelsToCluster       = applyLabelsToCluster
-	RemoveLabelsFromCluster    = removeLabelsFromCluster
+
+	UpdateMgmtClassifierReportStatus       = updateMgmtClassifierReportStatus
+	UpdateClassifierReportLabelStatus      = updateClassifierReportLabelStatus
+	UpdateClassifierReportDeploymentStatus = updateClassifierReportDeploymentStatus
+	ApplyLabelsToCluster                   = applyLabelsToCluster
+	RemoveLabelsFromCluster                = removeLabelsFromCluster
 )
 
 // Metrics exports for unit tests.

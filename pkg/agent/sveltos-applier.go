@@ -118,7 +118,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: docker.io/projectsveltos/sveltos-applier@sha256:cc59ce3798b5b4876e1d261059fc48c3997393e562146efdbb598df52221a9f8
+        image: docker.io/projectsveltos/sveltos-applier@sha256:cae1834c6041a8482045adc21083477c4378ccabd80cb899e13f6832083d7e4e
         livenessProbe:
           failureThreshold: 3
           httpGet:

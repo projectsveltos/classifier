@@ -403,7 +403,7 @@ func updateMgmtClassifierReportStatus(ctx context.Context, c client.Client,
 	patch := client.MergeFrom(report.DeepCopy())
 	report.Status.ManagedLabels = managed
 	report.Status.UnManagedLabels = unmanaged
-	return c.Status().Patch(ctx, report, patch)
+	return patchStatusIfChanged(ctx, c, report, patch)
 }
 
 // applyLabelsToCluster adds classifierLabels to the cluster.
