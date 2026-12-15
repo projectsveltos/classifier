@@ -52,6 +52,8 @@ var (
 	DeployResourceSummaryCRD                          = deployResourceSummaryCRD
 	DeployClassifierInstance                          = deployClassifierInstance
 	DeploySveltosAgentInManagedCluster                = deploySveltosAgentInManagedCluster
+	DeploySveltosAgentPatchedResources                = deploySveltosAgentPatchedResources
+	GetAgentFieldManager                              = getAgentFieldManager
 	PrepareSveltosApplierYAML                         = prepareSveltosApplierYAML
 	ClassifierHash                                    = classifierHash
 	AddAgentSettingsToHash                            = addAgentSettingsToHash
