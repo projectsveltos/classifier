@@ -42,7 +42,7 @@ spec:
         - --cluster-namespace=
         - --cluster-name=
         - --cluster-type=
-        - --version=main
+        - --version=v1.19.0
         - --current-cluster=management-cluster
         - --run-mode=do-not-send-reports
         - --discard-managed-fields=true
@@ -63,7 +63,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: docker.io/projectsveltos/sveltos-agent@sha256:e742c468f50d1970273189fe8845658c296f97b5edb3db69ff1f0514cc3e3b46
+        image: docker.io/projectsveltos/sveltos-agent@sha256:926e407c4fd42139c0f3706b5b2604cd45a2c1874998378992735fbe99bb0c1c
         livenessProbe:
           failureThreshold: 3
           httpGet:
