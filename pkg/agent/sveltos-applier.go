@@ -102,7 +102,7 @@ spec:
         - --secret-with-kubeconfig=
         - --watch-namespaces=
         - --v=5
-        - --version=v1.19.0
+        - --version=main
         command:
         - /manager
         env:
@@ -118,7 +118,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: docker.io/projectsveltos/sveltos-applier@sha256:efe8c17fc0ae3437060a0f5fd24bd83d4d3641a382c258d14539d57e8c48c277
+        image: docker.io/projectsveltos/sveltos-applier@sha256:8c920da15f485bbfd9eb970f6d55e5e435535af31a1fe6430d7b1c0b94406b85
         livenessProbe:
           failureThreshold: 3
           httpGet:
