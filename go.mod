@@ -9,7 +9,7 @@ require (
 	github.com/onsi/ginkgo/v2 v2.39.0
 	github.com/onsi/gomega v1.47.0
 	github.com/pkg/errors v0.9.1
-	github.com/projectsveltos/libsveltos v1.19.0
+	github.com/projectsveltos/libsveltos v1.19.1-0.20261226132514-6d84e9f35baa
 	github.com/prometheus/client_golang v1.25.0
 	github.com/spf13/pflag v1.1.0
 	github.com/yuin/gopher-lua v1.1.2
