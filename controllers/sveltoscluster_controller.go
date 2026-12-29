@@ -27,6 +27,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
+	clusterv1 "sigs.k8s.io/cluster-api/api/core/v1beta2"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -72,12 +73,7 @@ func (r *SveltosClusterReconciler) Reconcile(ctx context.Context, req ctrl.Reque
 			libsveltosv1beta1.ClusterTypeSveltos, logger)
 	}
 
-	clusterRef := &corev1.ObjectReference{
-		Kind:       libsveltosv1beta1.SveltosClusterKind,
-		APIVersion: libsveltosv1beta1.GroupVersion.String(),
-		Namespace:  sveltosCluster.Namespace,
-		Name:       sveltosCluster.Name,
-	}
+	clusterRef := getClusterRef(sveltosCluster.Namespace, sveltosCluster.Name, libsveltosv1beta1.ClusterTypeSveltos)
 	trackPatchConfigMaps(clusterRef, sveltosCluster.Annotations)
 
 	return ctrl.Result{}, nil
@@ -100,6 +96,7 @@ func cleanClusterStaleResources(ctx context.Context, c client.Client,
 	logger logr.Logger) (ctrl.Result, error) {
 
 	clustercache.GetManager().RemoveCluster(clusterNamespace, clusterName, clusterType)
+	getPatchTracker().UntrackCluster(getClusterRef(clusterNamespace, clusterName, clusterType))
 	deleteClusterMetrics(clusterNamespace, clusterName, clusterType, logger)
 
 	err := removeClusterClassifierReports(ctx, c, clusterNamespace, clusterName, clusterType, logger)
@@ -121,29 +118,45 @@ func cleanClusterStaleResources(ctx context.Context, c client.Client,
 	return reconcile.Result{}, nil
 }
 
+// trackPatchConfigMaps records the per-cluster override ConfigMaps (sveltos-agent and sveltos-applier) the cluster
+// currently references. It must be called on every reconciliation, also when the cluster has no annotations,
+// so a ConfigMap the cluster does not reference anymore is not tracked anymore.
 func trackPatchConfigMaps(clusterRef *corev1.ObjectReference, clusterAnnotations map[string]string) {
-	if clusterAnnotations == nil {
-		return
-	}
+	configMaps := make([]types.NamespacedName, 0)
 
-	configMapRef, ok := clusterAnnotations[sveltosAgentOverrideAnnotation]
-	if ok {
-		tracker := getPatchTracker()
+	for _, annotation := range []string{sveltosAgentOverrideAnnotation, sveltosApplierOverrideAnnotation} {
+		configMapRef, ok := clusterAnnotations[annotation]
+		if !ok {
+			continue
+		}
 
 		cmInfo, err := getConfigMapNamespacedName(configMapRef, clusterRef.Namespace)
 		if err == nil {
-			tracker.TrackConfigMap(cmInfo, clusterRef)
+			configMaps = append(configMaps, cmInfo)
 		}
 	}
 
-	configMapRef, ok = clusterAnnotations[sveltosApplierOverrideAnnotation]
-	if ok {
-		tracker := getPatchTracker()
+	getPatchTracker().SetClusterConfigMaps(clusterRef, configMaps)
+}
 
-		cmInfo, err := getConfigMapNamespacedName(configMapRef, clusterRef.Namespace)
-		if err == nil {
-			tracker.TrackConfigMap(cmInfo, clusterRef)
+// getClusterRef returns the reference tracking uses to identify a cluster
+func getClusterRef(clusterNamespace, clusterName string, clusterType libsveltosv1beta1.ClusterType,
+) *corev1.ObjectReference {
+
+	if clusterType == libsveltosv1beta1.ClusterTypeSveltos {
+		return &corev1.ObjectReference{
+			Kind:       libsveltosv1beta1.SveltosClusterKind,
+			APIVersion: libsveltosv1beta1.GroupVersion.String(),
+			Namespace:  clusterNamespace,
+			Name:       clusterName,
 		}
+	}
+
+	return &corev1.ObjectReference{
+		Kind:       clusterv1.ClusterKind,
+		APIVersion: clusterv1.GroupVersion.String(),
+		Namespace:  clusterNamespace,
+		Name:       clusterName,
 	}
 }
 

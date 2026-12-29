@@ -46,15 +46,40 @@ func getPatchTracker() *PatchTracker {
 	return instance
 }
 
-// TrackConfigMap registers a ConfigMap and the cluster that requested it
-func (p *PatchTracker) TrackConfigMap(configMap types.NamespacedName, clusterRef *corev1.ObjectReference) {
+// SetClusterConfigMaps records the ConfigMaps the cluster references, replacing whatever was recorded for
+// that cluster before. A ConfigMap the cluster does not reference anymore (the annotation points elsewhere or
+// has been removed) stops being tracked, unless another cluster still references it.
+func (p *PatchTracker) SetClusterConfigMaps(clusterRef *corev1.ObjectReference, configMaps []types.NamespacedName) {
 	p.mux.Lock()
 	defer p.mux.Unlock()
 
-	if _, exists := p.trackedConfigMaps[configMap]; !exists {
-		p.trackedConfigMaps[configMap] = &libsveltosset.Set{}
+	p.eraseCluster(clusterRef)
+
+	for i := range configMaps {
+		if _, exists := p.trackedConfigMaps[configMaps[i]]; !exists {
+			p.trackedConfigMaps[configMaps[i]] = &libsveltosset.Set{}
+		}
+		p.trackedConfigMaps[configMaps[i]].Insert(clusterRef)
 	}
-	p.trackedConfigMaps[configMap].Insert(clusterRef)
+}
+
+// UntrackCluster removes the cluster from the tracker, for instance because the cluster has been deleted.
+func (p *PatchTracker) UntrackCluster(clusterRef *corev1.ObjectReference) {
+	p.mux.Lock()
+	defer p.mux.Unlock()
+
+	p.eraseCluster(clusterRef)
+}
+
+// eraseCluster removes the cluster from every ConfigMap and forgets the ConfigMaps no cluster references anymore.
+// p.mux must be held by the caller.
+func (p *PatchTracker) eraseCluster(clusterRef *corev1.ObjectReference) {
+	for configMap, clusters := range p.trackedConfigMaps {
+		clusters.Erase(clusterRef)
+		if clusters.Len() == 0 {
+			delete(p.trackedConfigMaps, configMap)
+		}
+	}
 }
 
 // IsPatchConfigMap checks if a specific NamespacedName is known to contain patches
