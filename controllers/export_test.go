@@ -72,6 +72,9 @@ var (
 	GetSveltosAgentLabels                             = getSveltosAgentLabels
 	GetSveltosAgentNamespace                          = getSveltosAgentNamespace
 	GetSveltosAgentPatches                            = getSveltosAgentPatches
+	GetPatchTracker                                   = getPatchTracker
+	TrackPatchConfigMaps                              = trackPatchConfigMaps
+	GetClusterRef                                     = getClusterRef
 	GetSveltosAgentPatchesForDeployment               = getSveltosAgentPatchesForDeployment
 	DeploySveltosAgentInGroup                         = deploySveltosAgentInGroup
 	DeploySveltosAgentOfCluster                       = deploySveltosAgentOfCluster
